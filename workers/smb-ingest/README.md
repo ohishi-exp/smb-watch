@@ -104,7 +104,7 @@ auth-worker の binding はローカルに無いので、検証できるのは d
    ```
 
 3. `npx wrangler@4.144.0 dev --test-scheduled --port <port>` を起動し、
-   `curl "http://127.0.0.1:<port>/__scheduled?cron=0+0-8+*+*+1-5"` を 2 回叩く。
+   `curl "http://127.0.0.1:<port>/__scheduled?cron=0+0-8+*+*+MON-FRI"` を 2 回叩く。
    ログに件数と basename だけが出て full path が出ないこと、2 回目も同じ件数が出る
    (watermark が進んでいない) ことを見る
 
