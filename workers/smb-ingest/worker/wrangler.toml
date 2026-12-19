@@ -17,9 +17,10 @@ preview_urls = false
 [build]
 command = "cargo install -q worker-build@0.8.7 --locked && worker-build --release"
 
-# 平日 JST 9〜17 時の毎正時 (UTC 0〜8 時)
+# 月〜土 JST 9〜17 時の毎正時 (UTC 0〜8 時)
+# 曜日は名前で書く。Cloudflare の数字は 1 = 日曜なので、1-5 だと日〜木になる
 [triggers]
-crons = ["0 0-8 * * 1-5"]
+crons = ["0 0-8 * * MON-SAT"]
 
 # Workers Logs (ログを後から見られるようにする)
 [observability]

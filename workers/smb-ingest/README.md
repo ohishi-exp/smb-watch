@@ -14,7 +14,7 @@ auth-worker 経由で carins に取り込み、走行結果を LINE WORKS に通
 | `scripts/check-exposure-test.sh` | 上の陰性対照 |
 
 ```text
-cron (平日 JST 9〜17 時の毎正時)
+cron (月〜土 JST 9〜17 時の毎正時)
   └─ smb-ingest (scheduled + Service Binding 専用の fetch `POST /run`)
        ├─ DO SmbIngestState ("state" の 1 つだけ、SQLite): lease / watermark / 失敗一覧
        ├─ SMB_VPC (Workers VPC の VPC Service) ── Tunnel ── 社内の SMB サーバー
@@ -104,7 +104,7 @@ auth-worker の binding はローカルに無いので、検証できるのは d
    ```
 
 3. `npx wrangler@4.144.0 dev --test-scheduled --port <port>` を起動し、
-   `curl "http://127.0.0.1:<port>/__scheduled?cron=0+0-8+*+*+1-5"` を 2 回叩く。
+   `curl "http://127.0.0.1:<port>/__scheduled?cron=0+0-8+*+*+MON-SAT"` を 2 回叩く。
    ログに件数と basename だけが出て full path が出ないこと、2 回目も同じ件数が出る
    (watermark が進んでいない) ことを見る
 

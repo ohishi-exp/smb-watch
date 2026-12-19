@@ -8,7 +8,7 @@ SMB 共有の新しいファイルを Cloudflare Worker が読み、carins に�
 | 項目 | 値 |
 |---|---|
 | 中身 | Cloudflare Worker `workers/smb-ingest` (workers-rs、`wasm32-unknown-unknown`) |
-| 起動 | Cron (平日 JST 9〜17 時の毎正時) と、Service Binding 専用の `POST /run` (carins のボタン) |
+| 起動 | Cron (月〜土 JST 9〜17 時の毎正時) と、Service Binding 専用の `POST /run` (carins のボタン) |
 | リリース | タグ `worker-smb-ingest-v*` (CI の deploy job) |
 
 ## 主なコマンド
