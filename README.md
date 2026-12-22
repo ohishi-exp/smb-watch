@@ -4,6 +4,9 @@ SMB 共有の新しいファイルを Cloudflare Worker が Workers VPC + Tunnel
 auth-worker の Service Binding で carins に取り込み、LINE WORKS に通知する。
 構成・設定・検査・本番への切り替えは [workers/smb-ingest/README.md](workers/smb-ingest/README.md) を参照。
 
+社内の timecard-pdf の版を見張って LINE WORKS に知らせる Worker は
+[workers/timecard-pdf-watch/README.md](workers/timecard-pdf-watch/README.md) を参照。
+
 ## box 版 (native) の退役
 
 以前は社内の box で native binary (この repo のルートの Rust crate) が systemd timer から動き、

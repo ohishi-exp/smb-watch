@@ -1,0 +1,45 @@
+# timecard-pdf-watch: 社内で動く timecard-pdf の版を 5 分ごとに見て、変わったら LINE WORKS に知らせる cron Worker。
+#
+# ★ 外から届く口を持たない: fetch ハンドラなし、workers_dev / preview_urls = false、route なし、env なし。
+#   test/config.test.ts が毎回検査する。
+# account_id は書かない (CLOUDFLARE_API_TOKEN から決まる)。
+name = "timecard-pdf-watch"
+main = "src/index.ts"
+compatibility_date = "2026-09-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+# VPC の Tunnel が繋がる colo の近くで動かす (smb-ingest と同じ値)
+[placement]
+region = "aws:ap-northeast-3"
+
+# timecard-pdf の状態確認用ポート (/health と /version だけ) への口。
+# 宛先の Tunnel・host:port は VPC Service 側に閉じる。
+[[vpc_services]]
+binding = "TIMECARD_PDF_VPC"
+service_id = "01a29bbd-c226-7bd3-acdc-8a9fc8245c20"
+remote = true
+
+# 前回見た版と連続失敗の回数。インスタンスは "state" の 1 つだけ
+[[durable_objects.bindings]]
+name = "WATCH_STATE"
+class_name = "WatchState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WatchState"]
+
+# 通知の口。宛先は auth-worker 側 (KV) で固定
+[[services]]
+binding = "AUTH_WORKER_NOTIFY"
+service = "auth-worker"
+entrypoint = "TimecardPdfWatchEntrypoint"

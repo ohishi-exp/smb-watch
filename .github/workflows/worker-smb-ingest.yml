@@ -14,6 +14,7 @@ on:
     tags: ['worker-smb-ingest-v*']
     paths:
       - 'workers/smb-ingest/**'
+      - 'workers/timecard-pdf-watch/**'
       - '.github/workflows/worker-smb-ingest.yml'
 
 permissions:
@@ -92,6 +93,29 @@ jobs:
         working-directory: workers/smb-ingest/worker
         run: npx -y "wrangler@${WRANGLER_VERSION}" deploy --dry-run
 
+  # もう 1 つの Worker の検査。auto-merge がこの workflow の結果だけを見るので、ここに置く
+  # (deploy は worker-timecard-pdf-watch.yml)
+  timecard-pdf-watch:
+    name: Test (timecard-pdf-watch)
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/timecard-pdf-watch
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/timecard-pdf-watch/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
   deploy:
     name: deploy production
     needs: [logic, worker]
@@ -153,7 +177,7 @@ jobs:
   # trigger 排他を判別できず deploy を needs 未配線として loud fail するので deploy_gate_ignore で除外する。
   auto-merge:
     if: github.event_name == 'pull_request'
-    needs: [logic, worker]
+    needs: [logic, worker, timecard-pdf-watch]
     uses: ippoan/ci-workflows/.github/workflows/auto-merge.yml@main
     with:
       deploy_gate_ignore: 'deploy'
