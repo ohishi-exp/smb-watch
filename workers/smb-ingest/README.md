@@ -55,7 +55,7 @@ JSON が読めない・キーが欠けている・`domain` 以外が空のとき
 ローカル検証専用の `LOCAL_SMB_ADDR` (host:port) と `LOCAL_SMB_CONFIG_JSON` (`SMB_INGEST_SMB` と同じ JSON。
 あるときだけそれを読み、Secrets Store は見ない) は `.dev.vars` にだけ置く。どちらも `vars` に置かない。
 
-ログと通知に出すのは件数と basename だけ。共有名・パスを含む full path はどこにも出さない
+ログと通知に出すのは件数と basename (通知の車番も basename から取る) だけ。共有名・パスを含む full path はどこにも出さない
 (smb2 のエラー文言に含まれる設定の `share` / `path` も伏せてから出す)。
 
 ## 公開範囲

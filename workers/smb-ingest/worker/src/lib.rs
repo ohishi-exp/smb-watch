@@ -180,11 +180,17 @@ async fn run_body(env: &Env, held: Held, dry_run: bool) -> worker::Result<()> {
             console_log!(
                 "smb-ingest: done (found={}, uploaded={}, failed={})",
                 report.files_found,
-                report.uploaded,
+                report.uploaded.len(),
                 report.failed.len()
             );
-            (should_notify(report.files_found, report.uploaded, report.failed.len()) || stalled)
-                .then(|| build_message(&label, report.files_found, report.uploaded, &report.failed))
+            (should_notify(
+                report.files_found,
+                report.uploaded.len(),
+                report.failed.len(),
+            ) || stalled)
+                .then(|| {
+                    build_message(&label, report.files_found, &report.uploaded, &report.failed)
+                })
         }
         Err(e) => {
             console_error!("smb-ingest: run failed: {}", redact.apply(&e.detail));
@@ -213,7 +219,8 @@ async fn run_body(env: &Env, held: Held, dry_run: bool) -> worker::Result<()> {
 /// 1 run の結果。
 struct Report {
     files_found: usize,
-    uploaded: usize,
+    /// 取り込んだ共有相対パス (通知の車番に使う)。
+    uploaded: Vec<String>,
     /// 失敗した共有相対パス (次の run で再試行する)。
     failed: Vec<String>,
 }
@@ -364,12 +371,12 @@ async fn scan_and_ingest(
         console_log!("smb-ingest: dry-run; not ingesting");
         return Ok(Report {
             files_found,
-            uploaded: 0,
+            uploaded: Vec::new(),
             failed: Vec::new(),
         });
     };
 
-    let mut uploaded = 0usize;
+    let mut uploaded = Vec::new();
     let mut failed = Vec::new();
     for id in ids {
         let name = file_name_of(&id);
@@ -383,7 +390,7 @@ async fn scan_and_ingest(
         )
         .await
         {
-            Ok(()) => uploaded += 1,
+            Ok(()) => uploaded.push(id),
             Err(e) => {
                 console_error!("smb-ingest: failed {name}: {}", redact.apply(&e));
                 failed.push(id);
