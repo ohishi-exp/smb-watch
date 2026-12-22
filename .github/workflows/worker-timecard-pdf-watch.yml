@@ -1,0 +1,55 @@
+name: worker-timecard-pdf-watch
+
+# タグ worker-timecard-pdf-watch-v* → 本番へ deploy。PR の検査は worker-smb-ingest.yml の job でする。
+on:
+  push:
+    tags: ['worker-timecard-pdf-watch-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy production
+    runs-on: ubuntu-latest
+    concurrency:
+      group: timecard-pdf-watch-deploy-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: workers/timecard-pdf-watch
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/timecard-pdf-watch/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: service_id がプレースホルダのままなら止める
+        run: |
+          if grep -q '00000000-0000-0000-0000-000000000000' wrangler.toml; then
+            echo "::error::wrangler.toml の service_id が未設定"
+            exit 1
+          fi
+
+      # account ID (32 桁の hex) を伏せてから出す (worker-smb-ingest.yml と同じ流儀)
+      - name: wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          log="$RUNNER_TEMP/deploy.log"
+          status=0
+          npx wrangler deploy --tag "$GITHUB_REF_NAME" --message "$GITHUB_SHA" >"$log" 2>&1 || status=$?
+          grep -oE '[0-9A-Fa-f]{32}' "$log" | sort -u | while read -r hex; do echo "::add-mask::${hex}"; done
+          sed -E -e 's#[A-Za-z0-9.-]+\.workers\.dev#<workers-dev>#g' -e 's#[0-9A-Fa-f]{32}#<account>#g' "$log"
+          [ "$status" = 0 ] || exit "$status"
+          if grep -qE '[A-Za-z0-9.-]+\.workers\.dev' "$log"; then
+            echo "::error::workers.dev の URL が付いた (workers_dev = false のはず。直ちに止めること)"
+            exit 1
+          fi
