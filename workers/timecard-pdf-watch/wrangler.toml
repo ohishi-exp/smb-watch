@@ -24,10 +24,9 @@ region = "aws:ap-northeast-3"
 
 # timecard-pdf の状態確認用ポート (/health と /version だけ) への口。
 # 宛先の Tunnel・host:port は VPC Service 側に閉じる。
-# ★ service_id はプレースホルダ。VPC Service を作ってから入れる (README「本番への切り替え」)
 [[vpc_services]]
 binding = "TIMECARD_PDF_VPC"
-service_id = "00000000-0000-0000-0000-000000000000"
+service_id = "01a29bbd-c226-7bd3-acdc-8a9fc8245c20"
 remote = true
 
 # 前回見た版と連続失敗の回数。インスタンスは "state" の 1 つだけ
